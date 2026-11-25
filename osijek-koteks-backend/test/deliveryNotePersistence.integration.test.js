@@ -522,7 +522,8 @@ test('actual HMAC Item routes publish every meaningful update and the DELETE tom
     body: { title: 'RN-API-RENAMED' },
   });
   assert.equal(titleResponse.status, 200, titleResponse.text);
-  assert.equal(await DeliveryNoteOutbox.countDocuments(), 1);
+  // The title is the note number the portal shows.
+  assert.equal(await DeliveryNoteOutbox.countDocuments(), 2);
 
   const relevantUpdateResponse = await signedApiRequest({
     actor: 'admin',
@@ -531,7 +532,7 @@ test('actual HMAC Item routes publish every meaningful update and the DELETE tom
     body: { code: 'OSIJEK', neto: 25000, tezina: 25000 },
   });
   assert.equal(relevantUpdateResponse.status, 200, relevantUpdateResponse.text);
-  assert.equal(await DeliveryNoteOutbox.countDocuments(), 2);
+  assert.equal(await DeliveryNoteOutbox.countDocuments(), 3);
 
   const codeResponse = await signedApiRequest({
     actor: 'admin',
@@ -540,7 +541,7 @@ test('actual HMAC Item routes publish every meaningful update and the DELETE tom
     body: { code: 'VINKOVCI' },
   });
   assert.equal(codeResponse.status, 200, codeResponse.text);
-  assert.equal(await DeliveryNoteOutbox.countDocuments(), 3);
+  assert.equal(await DeliveryNoteOutbox.countDocuments(), 4);
 
   const approvalResponse = await signedApiRequest({
     actor: 'admin',
@@ -549,7 +550,7 @@ test('actual HMAC Item routes publish every meaningful update and the DELETE tom
     body: { approvalStatus: 'odobreno', inTransit: true },
   });
   assert.equal(approvalResponse.status, 200, approvalResponse.text);
-  assert.equal(await DeliveryNoteOutbox.countDocuments(), 4);
+  assert.equal(await DeliveryNoteOutbox.countDocuments(), 5);
 
   const deleteResponse = await signedApiRequest({
     actor: 'admin',
@@ -557,7 +558,7 @@ test('actual HMAC Item routes publish every meaningful update and the DELETE tom
     path: `/api/items/${itemId}`,
   });
   assert.equal(deleteResponse.status, 200, deleteResponse.text);
-  assert.equal(await DeliveryNoteOutbox.countDocuments(), 5);
+  assert.equal(await DeliveryNoteOutbox.countDocuments(), 6);
 
   const tombstone = await DeliveryNoteSyncState.findOne({ sourceId: itemId }).lean();
   assert.equal(tombstone.eventType, 'DELETE');
